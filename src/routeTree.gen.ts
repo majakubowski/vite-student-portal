@@ -9,15 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as MyTasksRouteImport } from './routes/my-tasks'
 import { Route as MyEnquiriesRouteImport } from './routes/my-enquiries'
 import { Route as MyApplicationsRouteImport } from './routes/my-applications'
 import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MyAppointmentsIndexRouteImport } from './routes/my-appointments/index'
+import { Route as MyApplicationsIndexRouteImport } from './routes/my-applications/index'
 import { Route as FaqsIndexRouteImport } from './routes/faqs/index'
+import { Route as MyApplicationsScholarshipsRouteImport } from './routes/my-applications/scholarships'
+import { Route as MyApplicationsProgrammesRouteImport } from './routes/my-applications/programmes'
 import { Route as FaqsFaqIdRouteImport } from './routes/faqs/$faqId'
 
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyTasksRoute = MyTasksRouteImport.update({
   id: '/my-tasks',
   path: '/my-tasks',
@@ -48,11 +57,28 @@ const MyAppointmentsIndexRoute = MyAppointmentsIndexRouteImport.update({
   path: '/my-appointments/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyApplicationsIndexRoute = MyApplicationsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MyApplicationsRoute,
+} as any)
 const FaqsIndexRoute = FaqsIndexRouteImport.update({
   id: '/faqs/',
   path: '/faqs/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyApplicationsScholarshipsRoute =
+  MyApplicationsScholarshipsRouteImport.update({
+    id: '/scholarships',
+    path: '/scholarships',
+    getParentRoute: () => MyApplicationsRoute,
+  } as any)
+const MyApplicationsProgrammesRoute =
+  MyApplicationsProgrammesRouteImport.update({
+    id: '/programmes',
+    path: '/programmes',
+    getParentRoute: () => MyApplicationsRoute,
+  } as any)
 const FaqsFaqIdRoute = FaqsFaqIdRouteImport.update({
   id: '/faqs/$faqId',
   path: '/faqs/$faqId',
@@ -62,32 +88,43 @@ const FaqsFaqIdRoute = FaqsFaqIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/apply': typeof ApplyRoute
-  '/my-applications': typeof MyApplicationsRoute
+  '/my-applications': typeof MyApplicationsRouteWithChildren
   '/my-enquiries': typeof MyEnquiriesRoute
   '/my-tasks': typeof MyTasksRoute
+  '/signin': typeof SigninRoute
   '/faqs/$faqId': typeof FaqsFaqIdRoute
+  '/my-applications/programmes': typeof MyApplicationsProgrammesRoute
+  '/my-applications/scholarships': typeof MyApplicationsScholarshipsRoute
   '/faqs/': typeof FaqsIndexRoute
+  '/my-applications/': typeof MyApplicationsIndexRoute
   '/my-appointments/': typeof MyAppointmentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apply': typeof ApplyRoute
-  '/my-applications': typeof MyApplicationsRoute
   '/my-enquiries': typeof MyEnquiriesRoute
   '/my-tasks': typeof MyTasksRoute
+  '/signin': typeof SigninRoute
   '/faqs/$faqId': typeof FaqsFaqIdRoute
+  '/my-applications/programmes': typeof MyApplicationsProgrammesRoute
+  '/my-applications/scholarships': typeof MyApplicationsScholarshipsRoute
   '/faqs': typeof FaqsIndexRoute
+  '/my-applications': typeof MyApplicationsIndexRoute
   '/my-appointments': typeof MyAppointmentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/apply': typeof ApplyRoute
-  '/my-applications': typeof MyApplicationsRoute
+  '/my-applications': typeof MyApplicationsRouteWithChildren
   '/my-enquiries': typeof MyEnquiriesRoute
   '/my-tasks': typeof MyTasksRoute
+  '/signin': typeof SigninRoute
   '/faqs/$faqId': typeof FaqsFaqIdRoute
+  '/my-applications/programmes': typeof MyApplicationsProgrammesRoute
+  '/my-applications/scholarships': typeof MyApplicationsScholarshipsRoute
   '/faqs/': typeof FaqsIndexRoute
+  '/my-applications/': typeof MyApplicationsIndexRoute
   '/my-appointments/': typeof MyAppointmentsIndexRoute
 }
 export interface FileRouteTypes {
@@ -98,18 +135,25 @@ export interface FileRouteTypes {
     | '/my-applications'
     | '/my-enquiries'
     | '/my-tasks'
+    | '/signin'
     | '/faqs/$faqId'
+    | '/my-applications/programmes'
+    | '/my-applications/scholarships'
     | '/faqs/'
+    | '/my-applications/'
     | '/my-appointments/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/apply'
-    | '/my-applications'
     | '/my-enquiries'
     | '/my-tasks'
+    | '/signin'
     | '/faqs/$faqId'
+    | '/my-applications/programmes'
+    | '/my-applications/scholarships'
     | '/faqs'
+    | '/my-applications'
     | '/my-appointments'
   id:
     | '__root__'
@@ -118,17 +162,22 @@ export interface FileRouteTypes {
     | '/my-applications'
     | '/my-enquiries'
     | '/my-tasks'
+    | '/signin'
     | '/faqs/$faqId'
+    | '/my-applications/programmes'
+    | '/my-applications/scholarships'
     | '/faqs/'
+    | '/my-applications/'
     | '/my-appointments/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApplyRoute: typeof ApplyRoute
-  MyApplicationsRoute: typeof MyApplicationsRoute
+  MyApplicationsRoute: typeof MyApplicationsRouteWithChildren
   MyEnquiriesRoute: typeof MyEnquiriesRoute
   MyTasksRoute: typeof MyTasksRoute
+  SigninRoute: typeof SigninRoute
   FaqsFaqIdRoute: typeof FaqsFaqIdRoute
   FaqsIndexRoute: typeof FaqsIndexRoute
   MyAppointmentsIndexRoute: typeof MyAppointmentsIndexRoute
@@ -136,6 +185,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-tasks': {
       id: '/my-tasks'
       path: '/my-tasks'
@@ -178,12 +234,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyAppointmentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-applications/': {
+      id: '/my-applications/'
+      path: '/'
+      fullPath: '/my-applications/'
+      preLoaderRoute: typeof MyApplicationsIndexRouteImport
+      parentRoute: typeof MyApplicationsRoute
+    }
     '/faqs/': {
       id: '/faqs/'
       path: '/faqs'
       fullPath: '/faqs/'
       preLoaderRoute: typeof FaqsIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/my-applications/scholarships': {
+      id: '/my-applications/scholarships'
+      path: '/scholarships'
+      fullPath: '/my-applications/scholarships'
+      preLoaderRoute: typeof MyApplicationsScholarshipsRouteImport
+      parentRoute: typeof MyApplicationsRoute
+    }
+    '/my-applications/programmes': {
+      id: '/my-applications/programmes'
+      path: '/programmes'
+      fullPath: '/my-applications/programmes'
+      preLoaderRoute: typeof MyApplicationsProgrammesRouteImport
+      parentRoute: typeof MyApplicationsRoute
     }
     '/faqs/$faqId': {
       id: '/faqs/$faqId'
@@ -195,12 +272,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface MyApplicationsRouteChildren {
+  MyApplicationsProgrammesRoute: typeof MyApplicationsProgrammesRoute
+  MyApplicationsScholarshipsRoute: typeof MyApplicationsScholarshipsRoute
+  MyApplicationsIndexRoute: typeof MyApplicationsIndexRoute
+}
+
+const MyApplicationsRouteChildren: MyApplicationsRouteChildren = {
+  MyApplicationsProgrammesRoute: MyApplicationsProgrammesRoute,
+  MyApplicationsScholarshipsRoute: MyApplicationsScholarshipsRoute,
+  MyApplicationsIndexRoute: MyApplicationsIndexRoute,
+}
+
+const MyApplicationsRouteWithChildren = MyApplicationsRoute._addFileChildren(
+  MyApplicationsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApplyRoute: ApplyRoute,
-  MyApplicationsRoute: MyApplicationsRoute,
+  MyApplicationsRoute: MyApplicationsRouteWithChildren,
   MyEnquiriesRoute: MyEnquiriesRoute,
   MyTasksRoute: MyTasksRoute,
+  SigninRoute: SigninRoute,
   FaqsFaqIdRoute: FaqsFaqIdRoute,
   FaqsIndexRoute: FaqsIndexRoute,
   MyAppointmentsIndexRoute: MyAppointmentsIndexRoute,
