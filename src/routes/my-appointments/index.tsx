@@ -16,29 +16,14 @@ import {
 } from "@tanstack/react-table";
 import type { SortingState } from "@tanstack/react-table";
 
+import { fetchAppointments } from '../../data/portal-api'
+import { useQuery } from '@tanstack/react-query'
+import type { Appointment } from '../../data/portal-data'
+import { Spinner } from '../../components/Spinner'
+
 export const Route = createFileRoute('/my-appointments/')({
   component: MyAppointments,
 })
-
-type Appointment = {
-  id: string;
-  appointmentId: string;
-  type: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-};
-
-const DATA: Appointment[] = [
-  {
-    id: "1",
-    appointmentId: "CA-2023-1222",
-    type: "Interview",
-    startDate: "26/12/2023 8:00 AM",
-    endDate: "26/12/2023 9:00 AM",
-    status: "Scheduled",
-  }
-];
 
 const columnHelper = createColumnHelper<Appointment>();
 
@@ -83,12 +68,17 @@ const columns = [
 ];
 
 function MyAppointments() {
+  const { data: appointments = [], isLoading } = useQuery({
+    queryKey: ['appointments'],
+    queryFn: fetchAppointments,
+  })
+
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'appointmentId', desc: true }
   ]);
 
   const table = useReactTable({
-    data: DATA,
+    data: appointments,
     columns,
     state: {
       sorting,
@@ -97,6 +87,7 @@ function MyAppointments() {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
+
 
   return (
     <main className="min-h-screen bg-slate-50/50 pt-10 pb-20">
@@ -130,50 +121,54 @@ function MyAppointments() {
         <div className="space-y-6">
           {/* Table Container */}
           <div className="bg-white border border-[#E5E5E5] rounded shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[800px]">
-                <thead>
-                  {table.getHeaderGroups().map(headerGroup => (
-                    <tr key={headerGroup.id} className="border-b border-[#E5E5E5] text-[15px] font-bold text-slate-900">
-                      {headerGroup.headers.map(header => (
-                        <th
-                          key={header.id}
-                          className={`px-6 py-4 font-bold ${header.column.getCanSort() ? 'cursor-pointer select-none group' : ''}`}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          <div className="flex items-center gap-1">
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                            {header.column.getCanSort() && (
-                              <span className="text-slate-400">
-                                {{
-                                  asc: <ArrowUp className="w-4 h-4" />,
-                                  desc: <ArrowDown className="w-4 h-4" />,
-                                }[header.column.getIsSorted() as string] ?? (
-                                    header.id !== 'actions' && <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                  )}
-                              </span>
-                            )}
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody className="divide-y divide-[#F0F0F0]">
-                  {table.getRowModel().rows.map(row => (
-                    <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50 transition-colors">
-                      {row.getVisibleCells().map(cell => (
-                        <td key={cell.id} className="px-6 py-5">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="overflow-x-auto min-h-[400px] flex flex-col">
+              {isLoading ? (
+                <Spinner className="flex-1" />
+              ) : (
+                <table className="w-full text-left border-collapse min-w-[800px]">
+                  <thead>
+                    {table.getHeaderGroups().map(headerGroup => (
+                      <tr key={headerGroup.id} className="border-b border-[#E5E5E5] text-[15px] font-bold text-slate-900">
+                        {headerGroup.headers.map(header => (
+                          <th
+                            key={header.id}
+                            className={`px-6 py-4 font-bold ${header.column.getCanSort() ? 'cursor-pointer select-none group' : ''}`}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            <div className="flex items-center gap-1">
+                              {flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                              {header.column.getCanSort() && (
+                                <span className="text-slate-400">
+                                  {{
+                                    asc: <ArrowUp className="w-4 h-4" />,
+                                    desc: <ArrowDown className="w-4 h-4" />,
+                                  }[header.column.getIsSorted() as string] ?? (
+                                      header.id !== 'actions' && <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    )}
+                                </span>
+                              )}
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    ))}
+                  </thead>
+                  <tbody className="divide-y divide-[#F0F0F0]">
+                    {table.getRowModel().rows.map(row => (
+                      <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50 transition-colors">
+                        {row.getVisibleCells().map(cell => (
+                          <td key={cell.id} className="px-6 py-5">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </div>

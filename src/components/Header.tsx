@@ -37,7 +37,10 @@ export default function Header() {
             {isScrolled && <div className="h-16 w-full" />}
 
             <header
-                className={`w-full z-[100] transition-all duration-300 fixed top-0 left-0 bg-white/75 backdrop-blur-md shadow-lg animate-slide-down`}
+                className={`w-full z-[100] transition-all duration-300 ${isScrolled
+                    ? "fixed top-0 left-0 bg-white/95 backdrop-blur-md shadow-lg animate-slide-down"
+                    : "relative bg-white"
+                    }`}
             >
                 {/* Hidden Checkbox for Mobile Toggle */}
                 <input type="checkbox" id="menu-toggle" ref={menuRef} className="peer hidden" />

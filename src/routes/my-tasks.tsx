@@ -18,48 +18,14 @@ import {
 } from "@tanstack/react-table";
 import type { SortingState } from "@tanstack/react-table";
 
+import { fetchTasks } from '../data/portal-api'
+import { useQuery } from '@tanstack/react-query'
+import type { Task } from '../data/portal-data'
+import { Spinner } from '../components/Spinner'
+
 export const Route = createFileRoute('/my-tasks')({
     component: MyTasks,
 })
-
-type Task = {
-    id: string;
-    programme: string;
-    subject: string;
-    dueDate: string;
-    status: string;
-};
-
-const DATA: Task[] = [
-    {
-        id: "1",
-        programme: "BSc Intercalated Degree",
-        subject: "Address Declaration",
-        dueDate: "20/11/2025",
-        status: "Cancelled",
-    },
-    {
-        id: "2",
-        programme: "BSc Mathematics",
-        subject: "Provide offer evidence",
-        dueDate: "11/12/2025",
-        status: "Completed",
-    },
-    {
-        id: "3",
-        programme: "BSc Intercalated Degree",
-        subject: "Review Your Student Visa Data",
-        dueDate: "12/12/2025",
-        status: "Cancelled",
-    },
-    {
-        id: "4",
-        programme: "BSc Mathematics",
-        subject: "Provide offer evidence",
-        dueDate: "16/12/2025",
-        status: "Cancelled",
-    }
-];
 
 const columnHelper = createColumnHelper<Task>();
 
@@ -100,13 +66,18 @@ const columns = [
 ];
 
 function MyTasks() {
+    const { data: tasks = [], isLoading } = useQuery({
+        queryKey: ['tasks'],
+        queryFn: fetchTasks,
+    })
+
     const [sorting, setSorting] = useState<SortingState>([
         { id: 'dueDate', desc: false }
     ]);
     const [globalFilter, setGlobalFilter] = useState("");
 
     const table = useReactTable({
-        data: DATA,
+        data: tasks,
         columns,
         state: {
             sorting,
@@ -118,6 +89,7 @@ function MyTasks() {
         getSortedRowModel: getSortedRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
     });
+
 
     return (
         <main className="min-h-screen bg-slate-50/50 pt-10 pb-20">
@@ -167,50 +139,54 @@ function MyTasks() {
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse min-w-[800px]">
-                            <thead>
-                                {table.getHeaderGroups().map(headerGroup => (
-                                    <tr key={headerGroup.id} className="border-b border-[#E5E5E5] text-[15px] font-bold text-slate-900">
-                                        {headerGroup.headers.map(header => (
-                                            <th
-                                                key={header.id}
-                                                className={`px-6 py-4 font-bold ${header.column.getCanSort() ? 'cursor-pointer select-none group' : ''}`}
-                                                onClick={header.column.getToggleSortingHandler()}
-                                            >
-                                                <div className="flex items-center gap-1">
-                                                    {flexRender(
-                                                        header.column.columnDef.header,
-                                                        header.getContext()
-                                                    )}
-                                                    {header.column.getCanSort() && (
-                                                        <span className="text-slate-400">
-                                                            {{
-                                                                asc: <ArrowUp className="w-4 h-4" />,
-                                                                desc: <ArrowDown className="w-4 h-4" />,
-                                                            }[header.column.getIsSorted() as string] ?? (
-                                                                    header.id !== 'actions' && <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                                                )}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </th>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </thead>
-                            <tbody className="divide-y divide-[#F0F0F0]">
-                                {table.getRowModel().rows.map(row => (
-                                    <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50 transition-colors">
-                                        {row.getVisibleCells().map(cell => (
-                                            <td key={cell.id} className="px-6 py-5">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    <div className="overflow-x-auto min-h-[400px] flex flex-col">
+                        {isLoading ? (
+                            <Spinner className="flex-1" />
+                        ) : (
+                            <table className="w-full text-left border-collapse min-w-[800px]">
+                                <thead>
+                                    {table.getHeaderGroups().map(headerGroup => (
+                                        <tr key={headerGroup.id} className="border-b border-[#E5E5E5] text-[15px] font-bold text-slate-900">
+                                            {headerGroup.headers.map(header => (
+                                                <th
+                                                    key={header.id}
+                                                    className={`px-6 py-4 font-bold ${header.column.getCanSort() ? 'cursor-pointer select-none group' : ''}`}
+                                                    onClick={header.column.getToggleSortingHandler()}
+                                                >
+                                                    <div className="flex items-center gap-1">
+                                                        {flexRender(
+                                                            header.column.columnDef.header,
+                                                            header.getContext()
+                                                        )}
+                                                        {header.column.getCanSort() && (
+                                                            <span className="text-slate-400">
+                                                                {{
+                                                                    asc: <ArrowUp className="w-4 h-4" />,
+                                                                    desc: <ArrowDown className="w-4 h-4" />,
+                                                                }[header.column.getIsSorted() as string] ?? (
+                                                                        header.id !== 'actions' && <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                                    )}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </thead>
+                                <tbody className="divide-y divide-[#F0F0F0]">
+                                    {table.getRowModel().rows.map(row => (
+                                        <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50 transition-colors">
+                                            {row.getVisibleCells().map(cell => (
+                                                <td key={cell.id} className="px-6 py-5">
+                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
                 </div>
             </div>
