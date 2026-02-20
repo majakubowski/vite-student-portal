@@ -1,7 +1,7 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --color-myuni-red: #9B162E;
+  --color-myuni-red: #9b162e;
   --color-myuni-dark-red: #801226;
   --color-myuni-blue: #1e1e2d;
   --color-myuni-grey: #f4f4f4;

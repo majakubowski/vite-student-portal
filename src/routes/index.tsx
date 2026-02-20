@@ -1,10 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
-import Hero from "../components/Hero";
-import InfoSection from "../components/InfoSection";
-import ActionCards from "../components/ActionCards";
-import TrendingFAQs from "../components/TrendingFAQs";
+import { createFileRoute } from '@tanstack/react-router';
+import Hero from '../components/Hero';
+import InfoSection from '../components/InfoSection';
+import ActionCards from '../components/ActionCards';
+import TrendingFAQs from '../components/TrendingFAQs';
 
-export const Route = createFileRoute('/')({ component: Home })
+export const Route = createFileRoute('/')({ component: Home });
 
 function Home() {
   return (
@@ -27,5 +27,5 @@ function Home() {
         </div>
       </div>
     </div>
-  )
+  );
 }

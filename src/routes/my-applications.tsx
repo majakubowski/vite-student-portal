@@ -1,9 +1,9 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/my-applications')({
-    component: MyApplicationsLayout,
-})
+  component: MyApplicationsLayout,
+});
 
 function MyApplicationsLayout() {
-    return <Outlet />
+  return <Outlet />;
 }
