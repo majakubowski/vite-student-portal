@@ -29,6 +29,12 @@ export const Route = createRootRouteWithContext<{
         rel: 'stylesheet',
         href: appCss,
       },
+      {
+        rel: 'preload',
+        as: 'image',
+        href: '/images/hero.jpg',
+        fetchpriority: 'high',
+      },
     ],
   }),
   component: RootComponent,

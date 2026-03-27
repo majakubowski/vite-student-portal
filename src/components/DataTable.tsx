@@ -45,7 +45,7 @@ export function DataTable<TData>({ table, isLoading, emptyMessage = 'No data fou
           </thead>
           <tbody className="divide-y divide-[#F0F0F0]">
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50 transition-colors">
+              <tr key={row.id} className="text-[15px] text-slate-900 hover:bg-slate-50/50">
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className="px-6 py-5">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

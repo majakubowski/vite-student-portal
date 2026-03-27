@@ -12,6 +12,10 @@ const config = defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    outDir: 'dist',
+    ssr: false,
+  },
   plugins: [
     devtools(),
     // this is the plugin that enables path aliases
@@ -19,7 +23,13 @@ const config = defineConfig({
       projects: ['./tsconfig.json'],
     }),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      spa: {
+        prerender: {
+          outputPath: 'index'
+        }
+      }
+    }),
     viteReact(),
   ],
 });

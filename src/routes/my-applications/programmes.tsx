@@ -19,7 +19,9 @@ const columnHelper = createColumnHelper<Application>();
 const columns = [
   columnHelper.accessor('id', {
     header: 'Application ID',
-    cell: (info) => info.getValue(),
+    cell: (info) => <Link to="." className="text-[#005a9c] font-bold underline hover:no-underline">
+      {info.getValue()}
+    </Link>,
   }),
   columnHelper.accessor('programme', {
     header: 'Programme / Course',

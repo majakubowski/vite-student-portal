@@ -20,7 +20,7 @@ const columns = [
   columnHelper.accessor('programme', {
     header: 'Programme',
     cell: (info) => (
-      <Link to="." className="text-slate-900 font-bold underline hover:no-underline">
+      <Link to="." className="text-[#005a9c] font-bold underline hover:no-underline">
         {info.getValue()}
       </Link>
     ),

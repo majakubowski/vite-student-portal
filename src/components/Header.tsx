@@ -20,6 +20,16 @@ export default function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    try {
+      let link = document.querySelector("head link[href^='https']");
+      while (link) {
+        link.parentElement!.removeChild(link);
+        link = document.querySelector("head link[href^='https']");
+      }
+    } catch (error) {
+      console.warn('Error removing external stylesheets:', error);
+    }
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 400);
     };
@@ -37,9 +47,8 @@ export default function Header() {
       {isScrolled && <div className="h-16 w-full" />}
 
       <header
-        className={`w-full z-[100] transition-all duration-300 ${
-          isScrolled ? 'fixed top-0 left-0 bg-white/95 backdrop-blur-md shadow-lg animate-slide-down' : 'relative bg-white'
-        }`}
+        className={`w-full z-[100] transition-all duration-300 ${isScrolled ? 'fixed top-0 left-0 bg-white/95 backdrop-blur-md shadow-lg animate-slide-down' : 'relative bg-white'
+          }`}
       >
         {/* Hidden Checkbox for Mobile Toggle */}
         <input type="checkbox" id="menu-toggle" ref={menuRef} className="peer hidden" />
@@ -90,9 +99,8 @@ export default function Header() {
                   return (
                     <div key={item.name} className="relative group flex items-center h-16">
                       <button
-                        className={`flex items-center gap-1 text-sm font-medium py-5 border-b-2 transition-colors inline-flex ${
-                          isParentActive ? 'border-myuni-red text-slate-900' : 'border-transparent text-slate-600 group-hover:text-myuni-red'
-                        }`}
+                        className={`flex items-center gap-1 text-sm font-medium py-5 border-b-2 transition-colors inline-flex ${isParentActive ? 'border-myuni-red text-slate-900' : 'border-transparent text-slate-600 group-hover:text-myuni-red'
+                          }`}
                       >
                         {item.name} <ChevronDown className="w-3 h-3" />
                       </button>
